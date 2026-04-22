@@ -1,0 +1,160 @@
+# Auto-generated
+version: '3.8'
+
+services:
+  hfm_server_1:
+    container_name: hfm_server_1
+    image: hfm-matlab-server:competition
+    ports:
+      - "5558:5558"
+    networks:
+      - frontend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+    cpuset: "0-3"
+    restart: unless-stopped
+    environment:
+      MATLAB_SOCKET_TIMEOUT: 600
+
+  hfm_server_2:
+    container_name: hfm_server_2
+    image: hfm-matlab-server:competition
+    ports:
+      - "5559:5558"
+    networks:
+      - frontend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+    cpuset: "4-7"
+    restart: unless-stopped
+    environment:
+      MATLAB_SOCKET_TIMEOUT: 600
+
+  hfm_server_3:
+    container_name: hfm_server_3
+    image: hfm-matlab-server:competition
+    ports:
+      - "5560:5558"
+    networks:
+      - frontend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+    cpuset: "8-11"
+    restart: unless-stopped
+    environment:
+      MATLAB_SOCKET_TIMEOUT: 600
+
+  hfm_server_4:
+    container_name: hfm_server_4
+    image: hfm-matlab-server:competition
+    ports:
+      - "5561:5558"
+    networks:
+      - frontend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+    cpuset: "12-15"
+    restart: unless-stopped
+    environment:
+      MATLAB_SOCKET_TIMEOUT: 600
+
+  hfm_server_5:
+    container_name: hfm_server_5
+    image: hfm-matlab-server:competition
+    ports:
+      - "5562:5558"
+    networks:
+      - frontend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+    cpuset: "16-19"
+    restart: unless-stopped
+    environment:
+      MATLAB_SOCKET_TIMEOUT: 600
+
+  hfm_server_6:
+    container_name: hfm_server_6
+    image: hfm-matlab-server:competition
+    ports:
+      - "5563:5558"
+    networks:
+      - frontend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+    cpuset: "20-23"
+    restart: unless-stopped
+    environment:
+      MATLAB_SOCKET_TIMEOUT: 600
+
+  hfm_server_7:
+    container_name: hfm_server_7
+    image: hfm-matlab-server:competition
+    ports:
+      - "5564:5558"
+    networks:
+      - frontend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+    cpuset: "24-27"
+    restart: unless-stopped
+    environment:
+      MATLAB_SOCKET_TIMEOUT: 600
+
+  hfm_server_8:
+    container_name: hfm_server_8
+    image: hfm-matlab-server:competition
+    ports:
+      - "5565:5558"
+    networks:
+      - frontend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+    cpuset: "28-31"
+    restart: unless-stopped
+    environment:
+      MATLAB_SOCKET_TIMEOUT: 600
+
+  hfm_server_9:
+    container_name: hfm_server_9
+    image: hfm-matlab-server:competition
+    ports:
+      - "5566:5558"
+    networks:
+      - frontend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+    cpuset: "32-35"
+    restart: unless-stopped
+    environment:
+      MATLAB_SOCKET_TIMEOUT: 600
+
+networks:
+  frontend_net:
+    driver: bridge

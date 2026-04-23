@@ -14,32 +14,33 @@ import numpy as np
 from .hfm_predictor import HFMSocketPredictor
 from .shot_registry import REFERENCE_KEYS
 
+#最后plot出来的图是r-z，因为是绕z轴轴对称的
 RAW_OBSERVATION_SPECS: dict[str, tuple[int, ...]] = {
-    "Ip": (1,),
-    "R": (1,),
-    "Z": (1,),
-    "I_PF": (12,),
+    "Ip": (1,),  #等离子体电流（控制目标）
+    "R": (1,),  #等离子体径向位置（控制目标）
+    "Z": (1,),  #等离子体z方向位置（控制目标）
+    "I_PF": (12,), #调控参数，12维电流
     "Rmax": (1,),
-    "Rmin": (1,),
-    "aminor": (1,),
-    "deltal": (1,),
-    "deltau": (1,),
-    "kappa": (1,),
+    "Rmin": (1,),  #当前等离子体边界在径向的极值
+    "aminor": (1,), #等离子体的“半径大小”
+    "deltal": (1,), #下半部分边界向内/外偏移程度 下三角度
+    "deltau": (1,), #上半部分边界偏移 上三角度
+    "kappa": (1,), #垂直方向长度 / 水平方向长度 拉长率
     "rc": (1,),
     "zc": (1,),
     "FA": (1,),
     "FB": (1,),
-    "Bm": (100,),
+    "Bm": (100,), 
     "nrx": (1,),
     "nzx": (1,),
-    "Fx": (4290,),
-    "rx": (66,),
-    "zx": (65,),
+    "Fx": (4290,), #一个 2D 网格的磁通函数，4290=66x65
+    "rx": (66,), #R方向
+    "zx": (65,), #Z方向
     "rX": (6,),
     "zX": (6,),
     "nX": (1,),
-    "rB": (32,),
-    "zB": (32,),
+    "rB": (32,), #lcfs r方向边界边界
+    "zB": (32,), #lcfs z方向边界
     "FX": (6,),
 }
 
@@ -118,17 +119,20 @@ def _build_observation_space() -> gym.Space:
 
 
 def _coerce_scalar_series(values: Any, max_steps: int, default: float) -> np.ndarray:
+    #没传取默认值
     if values is None:
         arr = np.full((max_steps,), default, dtype=np.float64)
     else:
         arr = np.asarray(values, dtype=np.float64).reshape(-1)
+        #传了一个数，等于hold模式，扩充
         if arr.size == 1:
             arr = np.full((max_steps,), float(arr[0]), dtype=np.float64)
+        #不然直接报错
         elif arr.size != max_steps:
             raise ValueError(f"Reference length must equal max_steps={max_steps}, got {arr.size}")
     return arr
 
-
+#对lcfs进行重采样，保证从闭合轨迹上采集32个点
 def _normalize_lcfs_points(points: Any) -> np.ndarray:
     arr = np.asarray(points, dtype=np.float64)
     if arr.ndim != LCFS_POINT_DIM or arr.shape[1] != LCFS_POINT_DIM:
@@ -140,7 +144,7 @@ def _normalize_lcfs_points(points: Any) -> np.ndarray:
     z_boundary = _resample_curve(arr[:, 1], LCFS_NUM_POINTS)
     return np.stack([r_boundary, z_boundary], axis=-1)
 
-
+#用来对传入的tra_rf_lcfs进行标准化，确保数值格式正确（max_steps, 32, 2）
 def _coerce_lcfs_series(
     values: Any,
     max_steps: int,
@@ -171,7 +175,7 @@ def _coerce_lcfs_series(
         )
     return arr
 
-
+#hold纯粹为保持初始值
 def _build_hold_reference(raw: dict[str, Any], max_steps: int) -> dict[str, np.ndarray]:
     lcfs_points = _extract_lcfs_points(raw)
     reference = {
@@ -244,6 +248,7 @@ class HFMSimulator(gym.Env):
 
         self.max_steps = int(config.get("max_steps", 100))
         self.step_count = 0
+        #这个应该决定了docker仿真器里面的三个参数的默认值
         self.shot_id = predictor_config.get("shot_id", "13844")
 
         reference_cfg = config.get("reference", {})
@@ -270,17 +275,27 @@ class HFMSimulator(gym.Env):
         options: dict[str, Any] | None = None,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         super().reset(seed=seed)
+        
+        #这里，关于options的默认逻辑，是不传任何参数就用socker传输读docker里仿真器的默认参数
+        #这是强化学习模型的reset，如果想改"signeo"、"bp"、"q0"，就传入对应options，结构由下述字段读取方式决定
+        #传入reference也用options
         options = options or {}
         reset_params = options.get("reset_params", {})
         reference_mode = options.get("reference_mode", self.reference_mode_default)
         reference_spec = options.get("reference")
 
+        #原则上，不传任何参数，就会读默认的参数
         signeo = reset_params.get("signeo")
         bp = reset_params.get("bp")
         q0 = reset_params.get("q0")
-
+        
+        #先reset得到raw，raw结构见代码开头
         raw = self.engine.reset(signeo=signeo, bp=bp, q0=q0)
+
         self.step_count = 0
+        
+        #然后再基于raw去构造reference，如果options里面包含了rf，就在这里传入
+        #rf_mode就是奖励变不变，rf_spec
         self.reference = _build_reference_trajectory(
             reference_mode=reference_mode,
             reference_spec=reference_spec,

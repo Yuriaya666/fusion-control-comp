@@ -34,7 +34,7 @@ class HFMSocketPredictor(DockerSocketPredictor):
     ):
         config = config or {}
         super().__init__(name, config)
-
+    
     def _get_init_config(self, config: dict[str, Any]) -> dict[str, Any]:
         if "fge_init_config" in config:
             fge = dict(config.get("fge_init_config", {}))
@@ -91,6 +91,7 @@ class HFMSocketPredictor(DockerSocketPredictor):
             reset_params["bp"] = bp
         if q0 is not None:
             reset_params["q0"] = q0
+
 
         raw = super().reset(**reset_params) if reset_params else super().reset()
         return self._parse_observation(raw)

@@ -343,6 +343,7 @@ class HFMSimulator(gym.Env):
             "step": self.step_count,
             "failure": terminated,
             "shot_id": self.shot_id,
+            "reference": self.reference,
             "reference_keys": list(REFERENCE_KEYS),
             "reference_index": min(self.step_count, self.max_steps - 1),
             "reference_length": self.max_steps,

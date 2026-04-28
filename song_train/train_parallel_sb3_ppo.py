@@ -78,7 +78,13 @@ def main():
         device="cpu",
         tensorboard_log=str(root / "song_train" / "tb_logs"),
     )
-    model.learn(total_timesteps=2000, tb_log_name="ppo_hfm")
+    model.learn(total_timesteps=500, tb_log_name="ppo_hfm")
+    
+    #保存模型
+    save_path = root / "song_train" / "ppo_hfm.zip"
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    model.save(save_path)
+    print(f"Saved SB3 model to {save_path}")
 
     sample_obs = env.reset()
     sample_obs_tensor = torch.as_tensor(sample_obs, dtype=torch.float32)
